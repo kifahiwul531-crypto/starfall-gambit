@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>STARFALL GAMBIT</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}body{background:#070714;color:#e8e6ff;font-family:Georgia,serif;overflow:hidden;height:100vh}
+#stars{position:fixed;inset:0;z-index:0}
+.screen{position:relative;z-index:2;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.hidden{display:none!important}
+h1{font-size:64px;letter-spacing:8px;background:linear-gradient(180deg,#ffe9a8,#ff9d5c 55%,#ff4d8d);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+.sub{letter-spacing:4px;color:#9d9be0;margin:8px 0 26px;font-size:15px}
+.btn{background:linear-gradient(180deg,#2a1a5e,#170d3d);border:2px solid #ffd166;color:#ffe9a8;padding:14px 46px;font-size:20px;letter-spacing:3px;cursor:pointer;border-radius:10px;font-family:Georgia,serif}
+.btn:hover{box-shadow:0 0 24px #ffd16688}
+.rules{max-width:640px;text-align:center;line-height:1.7;color:#c9c6f5;margin-bottom:28px;font-size:16px}
+#table{justify-content:flex-start;padding-top:14px}
+.bar{width:96%;display:flex;justify-content:space-between;align-items:center;padding:6px 14px;background:#120e2e99;border:1px solid #3d348b;border-radius:12px}
+.who{font-size:18px;letter-spacing:2px}.hp{color:#ff6b9d;font-size:22px}.chips{color:#ffd166;font-size:20px}
+.hand{display:flex;gap:12px;justify-content:center;min-height:168px;align-items:center}
+.card{width:112px;height:158px;border-radius:12px;background:linear-gradient(160deg,#fdfaff,#d9d4ff);color:#1b1440;position:relative;cursor:pointer;transition:transform .15s,box-shadow .15s;border:2px solid #8f86d8;flex:none}
+.card:hover{transform:translateY(-14px);box-shadow:0 12px 28px #7b5cff66}
+.card.sel{transform:translateY(-22px);border-color:#ffd166;box-shadow:0 0 26px #ffd166}
+.card .v{position:absolute;top:6px;left:10px;font-size:30px;font-weight:bold}
+.card .s{position:absolute;top:40px;left:12px;font-size:22px}
+.card .big{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:56px}
+.card .nm{position:absolute;bottom:8px;width:100%;text-align:center;font-size:12px;letter-spacing:1px;color:#4a3f8f}
+.card.red{color:#c2185b}.card.skill{background:linear-gradient(160deg,#2a1a5e,#12082e);color:#ffe9a8;border-color:#ffd166}
+.card.skill .nm{color:#ffd166}.card.back{background:repeating-linear-gradient(45deg,#241457,#241457 8px,#170d3d 8px,#170d3d 16px);border-color:#ffd166;cursor:default}
+.card.back:hover{transform:none;box-shadow:none}
+#arena{display:flex;gap:70px;align-items:center;min-height:190px}
+.slot{text-align:center}.slot .lab{letter-spacing:3px;color:#9d9be0;margin-bottom:8px;font-size:14px}
+.empty{width:112px;height:158px;border:2px dashed #3d348b;border-radius:12px}
+#msg{font-size:21px;min-height:30px;color:#ffe9a8;letter-spacing:1px;text-align:center}
+#actions{display:flex;gap:14px;margin:8px 0}
+.small{padding:10px 26px;font-size:16px}
+#round{color:#9d9be0;letter-spacing:3px}
+.bigres{font-size:72px;letter-spacing:10px}
+</style></head><body>
+<canvas id="stars"></canvas>
+
+<div id="title" class="screen">
+<h1>STARFALL GAMBIT</h1><div class="sub">✦ THE LAST CASINO AT THE EDGE OF THE VOID ✦</div>
+<div class="rules">You face <b style="color:#ffd166">VEX</b>, the house dealer of Starfall Station.<br>
+Each round you both play one card — higher value wins the pot and deals damage equal to the difference.<br>
+Skill cards bend fate: <b>Peek</b> 🔭 reveals Vex's hand · <b>Swap</b> 🔀 trades your card · <b>Double</b> ✖2 doubles your value · <b>Shield</b> 🛡 blocks all damage.<br>
+First to drain the other's <span style="color:#ff6b9d">♥ 20 life</span> takes the station. Best of luck, gambler.</div>
+<button class="btn" id="start">DEAL ME IN</button>
+</div>
+
+<div id="table" class="screen hidden">
+<div class="bar"><span class="who">🤖 VEX · HOUSE DEALER</span><span class="hp" id="ehp">♥ 20</span><span class="chips" id="echips">◉ 100</span></div>
+<div class="hand" id="ehand"></div>
+<div id="round">ROUND 1 · POT ◉ 20</div>
+<div id="arena">
+<div class="slot"><div class="lab">VEX PLAYS</div><div id="eslot"><div class="empty"></div></div></div>
+<div style="font-size:34px;color:#ffd166">VS</div>
+<div class="slot"><div class="lab">YOU PLAY</div><div id="pslot"><div class="empty"></div></div></div>
+</div>
+<div id="msg">Choose a card to play.</div>
+<div id="actions"><button class="btn small" id="play" disabled style="opacity:.4">PLAY CARD</button></div>
+<div class="hand" id="phand"></div>
+<div class="bar"><span class="who">🧑‍🚀 YOU · THE GAMBLER</span><span class="hp" id="php">♥ 20</span><span class="chips" id="pchips">◉ 100</span></div>
+</div>
+
+<div id="end" class="screen hidden">
+<h1 class="bigres" id="endtitle">VICTORY</h1><div class="sub" id="endsub"></div>
+<div class="rules" id="endstats"></div>
+<button class="btn" id="again">PLAY AGAIN</button>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+// starfield
+const cv=$('stars'),ctx=cv.getContext('2d');let stars=[];
+function rs(){cv.width=innerWidth;cv.height=innerHeight;stars=Array.from({length:220},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:Math.random()*1.6+.3,p:Math.random()*6.28}))}
+rs();addEventListener('resize',rs);
+(function draw(t){ctx.fillStyle='#070714';ctx.fillRect(0,0,cv.width,cv.height);
+const g=ctx.createRadialGradient(cv.width/2,cv.height*.42,50,cv.width/2,cv.height*.42,cv.width*.62);
+g.addColorStop(0,'#2a1a5e55');g.addColorStop(.6,'#12082e33');g.addColorStop(1,'#00000000');
+ctx.fillStyle=g;ctx.fillRect(0,0,cv.width,cv.height);
+for(const s of stars){ctx.globalAlpha=.45+.55*Math.abs(Math.sin(t/900+s.p));ctx.fillStyle='#cfc9ff';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,6.28);ctx.fill()}
+ctx.globalAlpha=1;requestAnimationFrame(draw)})(0);
+// sound
+let AC;function beep(f,d=.12,type='sine',v=.06){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+const SUITS=[['♠',0],['♥',1],['♦',1],['♣',0],['✦',0]];
+const SKILLS=[['PEEK','🔭'],['SWAP','🔀'],['DOUBLE','✖2'],['SHIELD','🛡']];
+let deck,ph,eh,php,ehp,pch,ech,round,sel,peeked,busy,wins,losses;
+function buildDeck(){deck=[];for(let v=2;v<=14;v++)for(const[s,r]of SUITS.slice(0,4))deck.push({v,s,r,skill:null});
+for(const[n,i]of SKILLS){deck.push({v:0,s:i,r:0,skill:n});deck.push({v:0,s:i,r:0,skill:n})}
+for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}}
+const draw1=()=>{if(!deck.length)buildDeck();return deck.pop()};
+function cardEl(c,face=true){const d=document.createElement('div');
+if(!face){d.className='card back';d.innerHTML='<div class="big" style="color:#ffd166">✦</div>';return d}
+if(c.skill){d.className='card skill';d.innerHTML=`<div class="big">${c.s}</div><div class="nm">${c.skill}</div>`;return d}
+const lab=c.v===14?'A':c.v===13?'K':c.v===12?'Q':c.v===11?'J':c.v;
+d.className='card'+(c.r?' red':'');
+d.innerHTML=`<div class="v">${lab}</div><div class="s">${c.s}</div><div class="big">${c.s}</div><div class="nm">${c.v===14?'ACE':c.v===13?'KING':c.v===12?'QUEEN':c.v===11?'JACK':'VALUE '+c.v}</div>`;
+return d}
+function render(){ $('php').textContent='♥ '+Math.max(0,php);$('ehp').textContent='♥ '+Math.max(0,ehp);
+$('pchips').textContent='◉ '+pch;$('echips').textContent='◉ '+ech;
+$('round').textContent=`ROUND ${round} · POT ◉ ${20+round*2}`;
+const phEl=$('phand');phEl.innerHTML='';ph.forEach((c,i)=>{const e=cardEl(c);if(i===sel)e.classList.add('sel');
+e.onclick=()=>{if(busy)return;sel=i;beep(660,.07);render()};phEl.appendChild(e)});
+const ehEl=$('ehand');ehEl.innerHTML='';eh.forEach(c=>ehEl.appendChild(cardEl(c,peeked)));
+const p=$('play');p.disabled=sel<0||busy;p.style.opacity=p.disabled?.4:1}
+function msg(t){$('msg').textContent=t}
+function newGame(){buildDeck();ph=Array.from({length:5},draw1);eh=Array.from({length:5},draw1);
+php=ehp=20;pch=ech=100;round=1;sel=-1;peeked=false;busy=false;wins=losses=0;
+$('eslot').innerHTML='<div class="empty"></div>';$('pslot').innerHTML='<div class="empty"></div>';
+$('title').classList.add('hidden');$('end').classList.add('hidden');$('table').classList.remove('hidden');
+msg('Choose a card to play. Higher value wins the pot.');render()}
+function aiPick(){ // Vex: plays skill sometimes, else mid-high card
+const skills=eh.map((c,i)=>[c,i]).filter(([c])=>c.skill);
+if(skills.length&&Math.random()<.22)return skills[Math.floor(Math.random()*skills.length)][1];
+const nums=eh.map((c,i)=>[c,i]).filter(([c])=>!c.skill).sort((a,b)=>b[0].v-a[0].v);
+if(!nums.length)return 0;
+const r=Math.random();return (r<.45?nums[0]:r<.8?nums[Math.min(1,nums.length-1)]:nums[nums.length-1])[1]}
+function resolve(pc,ec,pv,ev,pshield,eshield){
+const pot=20+round*2;
+if(pv>ev){const dmg=eshield?0:pv-ev;ehp-=dmg;pch+=pot;ech=Math.max(0,ech-pot);wins++;
+msg(eshield?`You win the pot ◉${pot}! Vex's shield blocks the damage.`:`You win! ${pv} beats ${ev} — Vex takes ${dmg} damage and loses ◉${pot}.`);beep(880,.18);setTimeout(()=>beep(1320,.22),120)}
+else if(ev>pv){const dmg=pshield?0:ev-pv;php-=dmg;ech+=pot;pch=Math.max(0,pch-pot);losses++;
+msg(pshield?`Vex wins the pot ◉${pot}, but your shield blocks all damage!`:`Vex wins. ${ev} beats ${pv} — you take ${dmg} damage and lose ◉${pot}.`);beep(220,.25,'sawtooth',.04)}
+else{msg(`Tie at ${pv}! The pot rolls over — no damage.`);beep(520,.15)}
+render();
+setTimeout(()=>{if(php<=0||ehp<=0)return endGame();
+while(ph.length<5)ph.push(draw1());while(eh.length<5)eh.push(draw1());
+round++;sel=-1;peeked=false;busy=false;
+$('eslot').innerHTML='<div class="empty"></div>';$('pslot').innerHTML='<div class="empty"></div>';
+msg('Choose a card to play.');render()},2100)}
+$('play').onclick=()=>{if(sel<0||busy)return;busy=true;
+let pc=ph.splice(sel,1)[0];const ei=aiPick();let ec=eh.splice(ei,1)[0];
+let pv=pc.skill?6:pc.v,ev=ec.skill?6:ec.v,pshield=false,eshield=false,notes=[];
+if(pc.skill==='PEEK'){peeked=true;notes.push("🔭 Peek! Vex's hand is revealed.")}
+if(ec.skill==='PEEK')notes.push('🔭 Vex peeks at your hand…');
+if(pc.skill==='SWAP'&&ph.length){const i=Math.floor(Math.random()*ph.length);[pc,ph[i]]=[ph[i],pc];pv=pc.skill?6:pc.v;notes.push('🔀 You swap into a new card!')}
+if(ec.skill==='SWAP'&&eh.length){const i=Math.floor(Math.random()*eh.length);[ec,eh[i]]=[eh[i],ec];ev=ec.skill?6:ec.v;notes.push('🔀 Vex swaps cards!')}
+if(pc.skill==='DOUBLE'){pv=12;notes.push('✖2 Your value doubles to 12!')}
+if(ec.skill==='DOUBLE'){ev=12;notes.push('✖2 Vex doubles to 12!')}
+if(pc.skill==='SHIELD'){pshield=true;notes.push('🛡 Your shield is up.')}
+if(ec.skill==='SHIELD'){eshield=true;notes.push("🛡 Vex's shield is up.")}
+$('pslot').innerHTML='';$('pslot').appendChild(cardEl(pc));
+$('eslot').innerHTML='';$('eslot').appendChild(cardEl(ec,false));
+beep(440,.1);render();
+setTimeout(()=>{$('eslot').innerHTML='';$('eslot').appendChild(cardEl(ec));beep(740,.12);
+if(notes.length)msg(notes.join(' '));
+setTimeout(()=>resolve(pc,ec,pv,ev,pshield,eshield),notes.length?1300:500)},700)};
+function endGame(){const win=ehp<=0;
+$('table').classList.add('hidden');$('end').classList.remove('hidden');
+$('endtitle').textContent=win?'VICTORY':'DEFEAT';
+$('endsub').textContent=win?'✦ THE STATION IS YOURS, GAMBLER ✦':'✦ VEX KEEPS THE HOUSE… THIS TIME ✦';
+$('endstats').innerHTML=`Rounds played: <b>${round}</b> · Rounds won: <b>${wins}</b> · Rounds lost: <b>${losses}</b><br>Final chips — You ◉${pch} · Vex ◉${ech}`;
+if(win){[660,880,1100,1320].forEach((f,i)=>setTimeout(()=>beep(f,.25),i*160))}else beep(180,.6,'sawtooth',.05)}
+$('start').onclick=()=>{beep(880,.15);newGame()};
+$('again').onclick=newGame;
+addEventListener('keydown',e=>{if(e.key>='1'&&e.key<='5'&&!busy){const i=+e.key-1;if(i<ph.length){sel=i;render()}}
+if((e.key==='Enter'||e.key===' ')&&sel>=0&&!busy)$('play').click()});
+</script></body></html>
